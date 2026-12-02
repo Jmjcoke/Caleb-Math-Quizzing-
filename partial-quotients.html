@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Partial Quotients: Ben's Guide</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2333;--muted:#5a6476;--accent:#0f7b6c;--accent2:#0b5e52;--good:#178a4a;--good-bg:#e5f6ec;--bad:#c93a3a;--bad-bg:#fdeaea;--key:#fff6d8;--keyb:#e8b923;--line:#e1e6ef;--hl:#e3edff;--hlink:#1d4fc4;--warn-bg:#fff1e6;--warnb:#f08a3c;--ex:#f7f9fd}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--card:#191f2a;--ink:#e8ecf3;--muted:#a2acbe;--accent:#34d3b9;--accent2:#7ee8d6;--good:#43d17f;--good-bg:#15301f;--bad:#ff7070;--bad-bg:#3a1c1c;--key:#2c2713;--keyb:#c99c1e;--line:#2b3342;--hl:#1c2b4b;--hlink:#a6c1ff;--warn-bg:#33231a;--warnb:#e07a2f;--ex:#141a24}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+#topbar{position:sticky;top:0;z-index:10;height:6px;background:var(--line)}
+#topfill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--good));transition:width .4s}
+.hero{background:linear-gradient(135deg,#0f7b6c,#0a6a8f);color:#fff;padding:28px 0 26px}
+.hero h1{margin:4px 0 10px;font-size:1.75rem;line-height:1.2}
+.hero p{margin:0;opacity:.95}
+.kicker{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;opacity:.85!important}
+.card{background:var(--card);border-radius:16px;padding:18px 16px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{font-size:1.45rem;line-height:1.25;margin:4px 0 12px}
+h3{font-size:1.12rem;margin:22px 0 8px}
+p{margin:10px 0}
+a{color:var(--accent)}
+.secnum{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:0 10px;margin-right:6px;font-size:1rem;vertical-align:middle}
+.key{background:var(--key);border-left:5px solid var(--keyb);border-radius:10px;padding:12px 14px;margin:16px 0}
+.key b:first-child{display:block;margin-bottom:4px}
+.warn{background:var(--warn-bg);border-left:5px solid var(--warnb);border-radius:10px;padding:12px 14px;margin:18px 0}
+.warn ul{margin:6px 0 0;padding-left:20px}.warn li{margin:6px 0}
+.example{background:var(--ex);border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0}
+.example .label{font-weight:700;color:var(--accent2);margin:0 0 4px}
+ol.steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:st}
+ol.steps li{border-top:1px dashed var(--line);padding:8px 0 8px 34px;position:relative;counter-increment:st}
+ol.steps li:first-child{border-top:0}
+ol.steps li::before{content:counter(st);position:absolute;left:0;top:10px;width:24px;height:24px;border-radius:50%;background:var(--hl);color:var(--hlink);font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.steps .m{display:block;font-size:1.2rem}
+ol.steps .why{display:block;color:var(--muted);font-size:.95rem}
+.m{font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;white-space:nowrap;font-size:1.08em}
+.m i{font-style:italic;font-weight:600}
+.m.big{display:block;font-size:1.55rem;margin:6px 0;white-space:normal}
+.m sup{font-size:.65em;font-style:normal;font-weight:700}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px;font-size:.92em}
+.frac .nu{border-bottom:1.5px solid currentColor;padding:0 3px}
+.frac .de{padding:0 3px}
+.hl{background:var(--hl);color:var(--hlink);border-radius:5px;padding:0 3px;font-weight:600}
+table.inv{border-collapse:collapse;width:100%;margin:10px 0}
+table.inv th,table.inv td{border:1px solid var(--line);padding:8px;text-align:center}
+table.inv th{background:var(--ex)}
+.rules{padding-left:20px}.rules li{margin:8px 0}
+svg.scale{display:block;width:100%;max-width:340px;margin:8px auto;color:var(--ink)}
+/* progress */
+.ptext{font-weight:600;margin:8px 0}
+.pbar{height:14px;background:var(--line);border-radius:8px;overflow:hidden}
+.pfill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--good));transition:width .4s}
+ul.checklist{list-style:none;padding:0;margin:12px 0 0}
+ul.checklist li{margin:0}
+ul.checklist a{display:flex;align-items:center;gap:10px;padding:11px 8px;min-height:48px;text-decoration:none;color:var(--ink);border-top:1px solid var(--line)}
+ul.checklist .dot{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700}
+ul.checklist .done .dot{background:var(--good);border-color:var(--good);color:#fff}
+ul.checklist .started .dot{border-color:var(--accent)}
+ul.checklist .ct{flex:1}
+ul.checklist .sc{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.tips{font-size:.95rem;color:var(--muted)}
+/* quiz */
+.quiz{border-top:3px solid var(--accent);margin-top:22px;padding-top:6px}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.quiz-head h3{margin:12px 0}
+.score{background:var(--hl);color:var(--hlink);font-weight:700;border-radius:20px;padding:4px 12px;white-space:nowrap}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.q.ok{border-color:var(--good);background:var(--good-bg)}
+.qnum{font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.qtext{margin:4px 0 8px}
+.ansrow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.ansrow .pre{font-family:"Cambria Math","Times New Roman",Georgia,serif;font-size:1.3rem;font-style:italic;white-space:nowrap}
+.ansrow input{flex:1;min-width:0;font-size:1.25rem;padding:10px 12px;min-height:50px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.ansrow input:focus{outline:none;border-color:var(--accent)}
+.q.ok input{border-color:var(--good)}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:48px;padding:8px 14px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-weight:600;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);color:#fff}
+button.pm{min-width:54px;font-size:1.3rem;padding:6px}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btns button{flex:1 1 30%;padding:8px 6px;font-size:.95rem;white-space:nowrap}
+.fb{margin-top:10px;font-weight:600;min-height:0}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}.fb.info{color:var(--muted)}
+.hintbox{background:var(--key);border-radius:10px;padding:10px 12px;margin-top:10px}
+.sol{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.sol .solt{font-weight:700;margin:0}
+.quiz-foot{text-align:center;margin-top:8px}
+.summary{font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;font-weight:600}
+.finish{background:var(--good-bg);border:2px solid var(--good);border-radius:12px;padding:14px;text-align:center;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{text-align:center;color:var(--muted);font-size:.9rem}
+[hidden]{display:none!important}
+@media (min-width:600px){.hero h1{font-size:2.1rem}.card{padding:22px 24px}}
+
+.sendbox{margin:18px 0;padding:16px;border-radius:14px;background:#eef6ff;border:2px solid #9cc7ff;text-align:center}
+.sendbtn{font-size:1.15rem;font-weight:700;padding:14px 22px;border-radius:999px;border:0;background:#2b7cff;color:#fff;cursor:pointer}
+.sendbtn:disabled{opacity:.6}
+.sendmsg{margin:10px 0 0;font-weight:600}
+.sendmsg.ok{color:#137a2f}.sendmsg.err{color:#b3261e}
+.bar{display:flex;height:46px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:var(--ex);margin:10px 0 4px}
+.bseg{display:flex;width:0;transition:width .6s ease;overflow:hidden}
+.bseg span{flex:1 1 0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#1c2333;border-right:2px solid rgba(255,255,255,.7);min-width:0;overflow:hidden;animation:grow .5s ease}
+.bleft{width:100%;transition:width .6s ease;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--ink);background:repeating-linear-gradient(45deg,var(--warn-bg),var(--warn-bg) 8px,var(--card) 8px,var(--card) 16px);overflow:hidden;white-space:nowrap}
+@keyframes grow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.barcap{font-size:.92rem;color:var(--muted);margin:2px 0 8px}
+.vizcols{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.vizcols>div{flex:1 1 220px;min-width:0}
+.ladder{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.1rem;background:var(--ex);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lrow{display:flex;justify-content:space-between;gap:12px;padding:1px 0}
+.lleft{text-align:right;min-width:90px}
+.lleft.sub{color:var(--bad)}
+.lleft.rem{border-top:2px solid var(--ink);font-weight:700;display:inline-block;padding-top:2px}
+.lright{color:var(--accent2);font-weight:700;text-align:left;min-width:60px}
+.lhead{border-bottom:1px dashed var(--line);margin-bottom:4px;padding-bottom:4px;color:var(--muted);font-size:.9rem}
+.lsum{border-top:2px solid var(--accent);margin-top:6px;padding-top:6px;font-weight:700}
+.lrow.new{animation:fadein .5s}
+@keyframes fadein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.areabox{background:var(--ex);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.areabox svg{width:100%;height:auto;max-height:190px;display:block;margin:0 auto;color:var(--ink)}
+.areabox svg rect{animation:fadein .5s}
+.areacap{font-size:.85rem;color:var(--muted);margin:4px 0 0}
+.demonote{background:var(--key);border-left:5px solid var(--keyb);border-radius:10px;padding:10px 12px;margin:12px 0 0;min-height:3.2em}
+.widget{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:12px;margin:16px 0}
+.widget h3{margin:2px 0 8px}
+.dotbox{display:inline-flex;flex-wrap:wrap;gap:4px;padding:8px;border:2px solid var(--accent);border-radius:10px;min-width:56px;min-height:56px;margin:4px;justify-content:center;align-content:center;max-width:140px;background:var(--ex)}
+.dotbox.left{border-style:dashed;border-color:var(--warnb);background:var(--warn-bg)}
+.dot2{width:16px;height:16px;border-radius:50%;background:var(--accent)}
+.dotbox.left .dot2{background:var(--warnb)}
+.gv-btns,.chunks,.pickrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.gv-btns button,.pickrow button{flex:0 0 auto;min-width:52px;padding:6px 10px}
+.gv-btns button.on,.pickrow button.on{background:var(--accent);color:#fff}
+.gv-eq{font-size:1.2rem;font-weight:700;margin:8px 0 0}
+table.mult{border-collapse:collapse;width:100%;margin:8px 0}
+table.mult th,table.mult td{border:1px solid var(--line);padding:8px;text-align:center}
+table.mult th{background:var(--ex)}
+table.mult td.big{font-weight:700;font-size:1.15rem;color:var(--accent2)}
+.numin{font-size:1.2rem;width:90px;padding:8px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.chunks{display:grid;grid-template-columns:repeat(4,1fr)}
+.chunks button{padding:6px 2px;line-height:1.2;white-space:normal}
+.chunks button small{display:block;font-weight:500;color:var(--muted);font-size:.8rem}
+.svmsg{font-weight:600;min-height:2.8em;margin:8px 0}
+.svmsg.bad{color:var(--bad)}.svmsg.good{color:var(--good)}.svmsg.info{color:var(--ink)}
+.svprob{font-size:1.7rem;font-weight:800;font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.svdone{background:var(--good-bg);border:2px solid var(--good);border-radius:12px;padding:12px;margin:10px 0;font-weight:600}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.svrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.svrow .btns{margin:0}
+.rembox{font-size:1.15rem}
+.vocab{width:100%;border-collapse:collapse;margin:10px 0}
+.vocab td{padding:8px;border-top:1px solid var(--line)}
+.vocab td{vertical-align:top}.vocab td:first-child{font-weight:700;color:var(--accent2);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="topbar"><div id="topfill"></div></div>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Math · Division</p>
+    <h1>Partial Quotients: Divide with Chunks</h1>
+    <p>Hey Ben! Big division problems can feel slow and scary. Partial quotients is a friendly way to do them: you take away easy <b>chunks</b>, one at a time, then add up the chunks. Read a section, play with the pictures, then try the little quiz. Your progress saves on this device, so you can stop and come back anytime.</p>
+  </div>
+</header>
+<main class="wrap">
+
+<nav class="card" id="top" aria-label="Progress">
+  <h2 style="margin-bottom:6px">Your progress</h2>
+  <div class="pbar"><div class="pfill" id="pfill"></div></div>
+  <p class="ptext" id="ptext">0 questions done</p>
+  <ul class="checklist" id="checklist"></ul>
+  <p class="tips"><b>Typing answers:</b> just type a number like <b>24</b> or <b>1,344</b>. Commas are fine. Tap <b>Check</b> (or press Enter).</p>
+</nav>
+
+<section class="card" id="s1">
+  <h2><span class="secnum">1</span>What Does Division Mean?</h2>
+  <p>Division is <b>sharing equally</b>. Here are 12 dots. Tap a number to share them into that many boxes.</p>
+  <div class="widget" id="groupviz"></div>
+  <div class="key"><b>Two ways to think about ÷</b>
+    <b style="display:inline">Sharing:</b> 12 ÷ 3 means share 12 things into 3 equal groups. <b style="display:inline">Grouping:</b> it also means “how many groups of 3 fit in 12?” Either way the answer is <b>4</b>.</div>
+  <p>Division is also the partner of multiplication. If you know <span class="m">3 × 4 = 12</span>, then you know <span class="m">12 ÷ 3 = 4</span> and <span class="m">12 ÷ 4 = 3</span>.</p>
+  <p>Division is like taking away the same amount again and again: <span class="m">12 − 3 − 3 − 3 − 3 = 0</span>. We took away 3 four times, so <span class="m">12 ÷ 3 = 4</span>.</p>
+  <h3>Names to know</h3>
+  <table class="vocab">
+    <tr><td>Dividend</td><td>the big number that gets shared (in <span class="m">156 ÷ 6 = 26</span> it is <b>156</b>)</td></tr>
+    <tr><td>Divisor</td><td>the number you divide by (<b>6</b>)</td></tr>
+    <tr><td>Quotient</td><td>the answer (<b>26</b>)</td></tr>
+    <tr><td>Remainder</td><td>what is left over, if anything (more in section 5)</td></tr>
+  </table>
+  <div class="warn"><b>Why we need a new trick</b><p style="margin:8px 0 0">Taking away 6 one at a time from 156 would take 26 steps. Too slow! In the next section you will learn to take away <b>big chunks</b> instead.</p></div>
+  <div id="quiz-s1"></div>
+  <div class="nav"><a href="#top">↑ Progress</a><a href="#s2">Next: the chunk idea →</a></div>
+</section>
+
+<section class="card" id="s2">
+  <h2><span class="secnum">2</span>The Chunk Idea</h2>
+  <p>Partial quotients means: take away easy <b>chunks</b> of the divisor, write each chunk in a <b>side column</b> (the “ladder”), and <b>add up the chunks</b> at the end. That sum is your answer!</p>
+  <div class="key"><b>The three moves</b>
+    1) Pick an easy chunk (like 10 groups) that is <b>not more</b> than what is left.<br>
+    2) Subtract it. Write the chunk in the side column.<br>
+    3) Repeat until what is left is <b>smaller than the divisor</b>. Then add the chunks.</div>
+  <p>Let’s do <span class="m">156 ÷ 6</span>. Tap <b>Next step</b> and watch. The colored bar is the whole 156. Each chunk we take removes a piece. The striped part is what is left.</p>
+  <div class="widget"><h3>Watch it work: 156 ÷ 6</h3><div id="demo-d1"></div></div>
+  <h3>The picture on the right is an area model</h3>
+  <p>Each colored box is one chunk. Its <b>height</b> is the divisor (6) and its <b>width</b> is the chunk. Width × height = area, and the area is how much of 156 we used up. Put the widths together and you get the answer: <span class="m">10 + 10 + 6 = 26</span>.</p>
+  <div id="quiz-s2"></div>
+  <div class="nav"><a href="#s1">← Back</a><a href="#s3">Next: friendly multiples →</a></div>
+</section>
+
+<section class="card" id="s3">
+  <h2><span class="secnum">3</span>Friendly Multiples List</h2>
+  <p>Before you start, make a little list of easy multiples of the divisor. These five are super easy to figure out:</p>
+  <ul class="rules">
+    <li><b>1 ×</b> the divisor: just the divisor.</li>
+    <li><b>2 ×</b>: double it.</li>
+    <li><b>10 ×</b>: add a zero on the end.</li>
+    <li><b>5 ×</b>: half of the 10 × number.</li>
+    <li><b>100 ×</b>: add two zeros.</li>
+  </ul>
+  <div class="widget"><h3>Build a list</h3>
+    <p style="margin-top:0">Pick a divisor, or type your own:</p>
+    <div class="pickrow" id="multpick"></div>
+    <p>Your own: <input class="numin" id="multin" type="text" inputmode="numeric" autocomplete="off" placeholder="7" maxlength="3" aria-label="Type a divisor"></p>
+    <div id="multtable"></div>
+  </div>
+  <div class="key"><b>Which chunk do I pick?</b>Look at what is left. Pick the <b>biggest chunk on your list that is not more than what is left</b>. If it goes over, the chunk is too big, so try a smaller one.</div>
+  <p>Example: you have <b>250</b> left and the divisor is <b>7</b>. <span class="m">100 × 7 = 700</span> is too big. <span class="m">10 × 7 = 70</span> fits! (So does 20 × 7 = 140, which is just two 10s. That is a bonus chunk you can use too.)</p>
+  <div id="quiz-s3"></div>
+  <div class="nav"><a href="#s2">← Back</a><a href="#s4">Next: you try it →</a></div>
+</section>
+
+<section class="card" id="s4">
+  <h2><span class="secnum">4</span>Your Turn: The Chunk Solver</h2>
+  <p>Now <b>you</b> pick the chunks. Tap a chunk button to subtract it. The bar shrinks, the ladder grows, and the boxes appear. Keep going until what is left is smaller than the divisor. If you pick a chunk that is too big, don’t worry. Nothing breaks, you just try again.</p>
+  <div class="widget" id="solver">
+    <div class="svrow"><div class="svprob" id="svprob"></div><button type="button" class="primary" data-sv="new">New problem 🎲</button></div>
+    <div class="pickrow" id="svlevel"><button type="button" data-lvl="1" class="on">Easy: 1-digit divisors</button><button type="button" data-lvl="2">Harder: 2-digit divisors</button></div>
+    <div id="svviz"></div>
+    <p class="ptext" id="svleft"></p>
+    <p style="margin:6px 0 0"><b>Pick a chunk to subtract:</b></p>
+    <div class="chunks" id="svchunks"></div>
+    <p class="svmsg info" id="svmsg" role="status" aria-live="polite"></p>
+    <div class="btns"><button type="button" data-sv="undo">↶ Undo</button><button type="button" data-sv="hint">💡 Hint</button></div>
+    <div class="svdone" id="svdone" hidden></div>
+    <p class="tips" id="svcount"></p>
+  </div>
+  <div class="key"><b>Remember</b>You are done when what is left is <b>smaller than the divisor</b>. Then add up the chunks. Bigger chunks mean fewer steps, but any chunk that fits works!</div>
+  <div id="quiz-s4"></div>
+  <div class="nav"><a href="#s3">← Back</a><a href="#s5">Next: remainders →</a></div>
+</section>
+
+<section class="card" id="s5">
+  <h2><span class="secnum">5</span>Remainders: What’s Left Over</h2>
+  <p>Sometimes the chunks don’t use up everything. Try <span class="m">157 ÷ 6</span>. It is just like before, but there is 1 extra.</p>
+  <div class="widget"><h3>Watch it work: 157 ÷ 6</h3><div id="demo-d5"></div></div>
+  <div class="key"><b>Writing a remainder</b>The answer is <b>26 R 1</b>. The R means “remainder”. The remainder is always <b>smaller than the divisor</b>. (If it isn’t, you can take another chunk!)</div>
+  <h3>Check with multiplication</h3>
+  <p>Multiply the answer by the divisor, then add the remainder. You should get the number you started with: <span class="m">26 × 6 = 156</span>, then <span class="m">156 + 1 = 157</span> ✓.</p>
+  <h3>Other ways to write what’s left (just a peek)</h3>
+  <p>The leftover can be written as a fraction: the remainder goes on top and the divisor on the bottom. Tap an example:</p>
+  <div class="widget"><div class="pickrow" id="rempick"></div><div class="rembox" id="rembox" aria-live="polite"></div></div>
+  <p class="tips">Your teacher will tell you which way to write it. “R” is the most common for this method.</p>
+  <div id="quiz-s5"></div>
+  <div class="nav"><a href="#s4">← Back</a><a href="#s6">Next: bigger divisors →</a></div>
+</section>
+
+<section class="card" id="s6">
+  <h2><span class="secnum">6</span>Two-Digit Divisors</h2>
+  <p>Don’t panic when the divisor has two digits! It is the <b>same method</b>. Only the friendly multiples list has bigger numbers. Let’s try <span class="m">384 ÷ 12</span>.</p>
+  <p>First the list for 12: <span class="m">1 × 12 = 12</span>, <span class="m">2 × 12 = 24</span>, <span class="m">5 × 12 = 60</span>, <span class="m">10 × 12 = 120</span>, <span class="m">100 × 12 = 1,200</span>.</p>
+  <div class="widget"><h3>Watch it work: 384 ÷ 12</h3><div id="demo-d6"></div></div>
+  <div class="key"><b>Shortcut</b>You could take a <b>20 ×</b> chunk (double the 10 ×). <span class="m">20 × 12 = 240</span>. Fewer chunks means fewer steps. But three 10s works just as well. Do what feels easy and safe to you.</div>
+  <p>Try the solver in section 4 again and tap <b>Harder: 2-digit divisors</b> for more practice.</p>
+  <div id="quiz-s6"></div>
+  <div class="nav"><a href="#s5">← Back</a><a href="#final">Next: final quiz →</a></div>
+</section>
+
+<section class="card" id="final">
+  <h2><span class="secnum">★</span>Final Mixed Practice</h2>
+  <p>Now a mix of everything. Remember how to check your work: <b>quotient × divisor (+ remainder) = the number you started with</b>.</p>
+  <div id="quiz-final"></div>
+  <div id="finishbox" class="finish" hidden>🎉 You finished every question! Partial quotients is a real skill you can use now.</div>
+  <div id="sendbox" class="sendbox" hidden>
+    <p class="sendlead">Finished a section? Send your scores so Dad can see how you did and help with practice made just for you.</p>
+    <button type="button" id="sendscores" class="sendbtn">Send my scores to Dad 📬</button>
+    <p id="sendmsg" class="sendmsg" aria-live="polite"></p>
+  </div>
+  <div class="nav"><a href="#top">↑ Back to progress</a></div>
+</section>
+
+<footer>
+  <p>Progress is saved on this device only.</p>
+  <p><button type="button" id="resetall">Reset all progress</button></p>
+</footer>
+</main>
+<script>
+/* ---------- QUIZ DATA ----------
+   prompt: text with `math` segments. a: numeric answer. hint. steps: [math, reason]. */
+window.QUIZ = [
+ {id:'s1', title:'What Division Means', short:'What division means', qs:[
+  {prompt:'12 dots are shared equally into 3 boxes. How many dots are in each box?', a:4, hint:'Share them one at a time into the boxes, or think `3 × ? = 12`.',
+   steps:[['12 ÷ 3 = 4','Split 12 into 3 equal groups.'],['3 × 4 = 12','Check: 3 boxes with 4 dots each is 12 dots.']]},
+  {prompt:'You have 18 cookies and put 6 cookies on each plate. How many plates do you fill?', a:3, hint:'How many groups of 6 fit in 18? Think `6 × ? = 18`.',
+   steps:[['18 ÷ 6 = 3','How many 6s fit in 18?'],['6 × 3 = 18','Check: 3 plates with 6 cookies each.']]},
+  {prompt:'`3 × 7 = 21`, so what is `21 ÷ 3`?', a:7, hint:'Division undoes multiplication. Use the same three numbers.',
+   steps:[['3 × 7 = 21','This is the multiplication fact.'],['21 ÷ 3 = 7','Its partner division fact uses the same numbers.']]},
+  {prompt:'What is `40 ÷ 5`?', a:8, hint:'`5 × ? = 40`. Count by 5s: 5, 10, 15, 20, 25, 30, 35, 40.',
+   steps:[['5 × 8 = 40','Counting by 5s, 40 is the eighth number.'],['40 ÷ 5 = 8','So 8 groups of 5 fit in 40.']]}
+ ]},
+ {id:'s2', title:'The Chunk Idea', short:'The chunk idea', qs:[
+  {prompt:'In `90 ÷ 3`, you take a chunk of `10 × 3 = 30`. How much is left after you subtract 30 from 90?', a:60, hint:'`90 − 30`.',
+   steps:[['90 − 30 = 60','Take away the chunk.'],['60 is left','You still have more to take away.']]},
+  {prompt:'You finish `90 ÷ 3` by taking chunks of 10, 10, and 10. Add the chunks. What is `90 ÷ 3`?', a:30, hint:'Add the numbers in the side column: `10 + 10 + 10`.',
+   steps:[['10 + 10 + 10 = 30','Add up the chunks.'],['90 ÷ 3 = 30','Check: 30 × 3 = 90.']]},
+  {prompt:'For `156 ÷ 6`, the chunks were 10, 10, and 6. Add them. What is the answer?', a:26, hint:'`10 + 10 + 6`.',
+   steps:[['10 + 10 + 6 = 26','Add the chunks.'],['156 ÷ 6 = 26','Check: 26 × 6 = 156.']]},
+  {prompt:'For `100 ÷ 4`, someone took chunks of 10, 10, and 5 (that is `40 + 40 + 20 = 100`). What is `100 ÷ 4`?', a:25, hint:'Add the chunks, not the amounts you subtracted.',
+   steps:[['10 + 10 + 5 = 25','Add the chunks from the side column.'],['25 × 4 = 100','Check by multiplying.']]}
+ ]},
+ {id:'s3', title:'Friendly Multiples', short:'Friendly multiples', qs:[
+  {prompt:'The divisor is 7. What is `10 × 7`?', a:70, hint:'Times 10 means add a zero.',
+   steps:[['10 × 7 = 70','7 with a zero on the end.']]},
+  {prompt:'The divisor is 7. What is `5 × 7`?', a:35, hint:'It is half of `10 × 7`.',
+   steps:[['10 × 7 = 70','Start with the 10 × number.'],['5 × 7 = 35','Half of 70 is 35.']]},
+  {prompt:'The divisor is 7. What is `100 × 7`?', a:700, hint:'Add two zeros.',
+   steps:[['100 × 7 = 700','7 with two zeros on the end.']]},
+  {prompt:'The divisor is 15. What is `10 × 15`?', a:150, hint:'Add a zero to 15.',
+   steps:[['10 × 15 = 150','15 with a zero on the end.']]},
+  {prompt:'The divisor is 25. What is `2 × 25`?', a:50, hint:'Double 25.',
+   steps:[['25 + 25 = 50','Doubling means adding it to itself.'],['2 × 25 = 50','Two 25s make 50.']]}
+ ]},
+ {id:'s4', title:'The Chunk Solver', short:'Using the solver', qs:[
+  {prompt:'You are solving `72 ÷ 6`. You take a chunk of `10 × 6 = 60`. How much is left?', a:12, hint:'`72 − 60`.',
+   steps:[['72 − 60 = 12','Subtract the chunk.'],['12 is left','12 is still bigger than 6, so you are not done.']]},
+  {prompt:'Next, `2 × 6 = 12` takes the last 12. The chunks were 10 and 2. What is `72 ÷ 6`?', a:12, hint:'Add the chunks: `10 + 2`.',
+   steps:[['12 − 12 = 0','Nothing left, so you are done.'],['10 + 2 = 12','Add the chunks.'],['72 ÷ 6 = 12','Check: 12 × 6 = 72.']]},
+  {prompt:'Solve `96 ÷ 4` using chunks.', a:24, hint:'`10 × 4 = 40`. Two of those is 80, so 16 is left. Then `4 × 4 = 16`.',
+   steps:[['96 − 40 = 56','10 × 4 = 40.'],['56 − 40 = 16','Another 10 × 4 = 40.'],['16 − 16 = 0','4 × 4 = 16, so a chunk of 4.'],['10 + 10 + 4 = 24','Add the chunks.']]},
+  {prompt:'Solve `135 ÷ 5`.', a:27, hint:'`10 × 5 = 50`, and two of those is 100. Then 35 is left: `7 × 5`.',
+   steps:[['135 − 50 = 85','Chunk of 10.'],['85 − 50 = 35','Another chunk of 10.'],['35 − 35 = 0','7 × 5 = 35. Chunk of 7 (or 5 and 2).'],['10 + 10 + 7 = 27','Add the chunks.']]}
+ ]},
+ {id:'s5', title:'Remainders', short:'Remainders', qs:[
+  {prompt:'`47 ÷ 5 = 9 R ?` What is the remainder?', a:2, hint:'`9 × 5 = 45`. How far is that from 47?',
+   steps:[['9 × 5 = 45','Nine groups of 5.'],['47 − 45 = 2','2 is left over, and 2 is smaller than 5.']]},
+  {prompt:'`100 ÷ 8 = 12 R ?` What is the remainder?', a:4, hint:'`12 × 8 = 96`.',
+   steps:[['12 × 8 = 96','Twelve groups of 8.'],['100 − 96 = 4','4 is left over.']]},
+  {prompt:'Use chunks to find `157 ÷ 6`. What is the whole-number part (the part before the R)?', a:26, hint:'`10 + 10 + 6 = 26`, and 1 is left.',
+   steps:[['157 − 60 − 60 − 36 = 1','Chunks of 10, 10 and 6.'],['10 + 10 + 6 = 26','The chunks add to 26, with R 1.']]},
+  {prompt:'`29 ÷ 4 = 7 R 1`. As a decimal, the leftover 1 out of 4 is 0.25. What is `29 ÷ 4` as a decimal?', a:7.25, hint:'Put the 7 and the 0.25 together.',
+   steps:[['7 R 1 = 7 1/4','The leftover 1 is 1/4 of a group.'],['1/4 = 0.25','One quarter is 0.25.'],['7 + 0.25 = 7.25','So 29 ÷ 4 = 7.25.']]},
+  {prompt:'You divide by 7. What is the biggest remainder you could possibly get?', a:6, hint:'A remainder is always smaller than the divisor.',
+   steps:[['7 would make one more group','If 7 were left, you could take another group of 7.'],['The biggest remainder is 6','One less than the divisor.']]}
+ ]},
+ {id:'s6', title:'Two-Digit Divisors', short:'Two-digit divisors', qs:[
+  {prompt:'What is `20 × 12`?', a:240, hint:'`2 × 12 = 24`, then add a zero.',
+   steps:[['2 × 12 = 24','Double 12.'],['20 × 12 = 240','Add a zero.']]},
+  {prompt:'Solve `252 ÷ 12`.', a:21, hint:'`10 × 12 = 120`. Two of those is 240. What is left?',
+   steps:[['252 − 120 = 132','Chunk of 10.'],['132 − 120 = 12','Another chunk of 10.'],['12 − 12 = 0','Chunk of 1.'],['10 + 10 + 1 = 21','Add the chunks. Check: 21 × 12 = 252.']]},
+  {prompt:'Solve `345 ÷ 15`.', a:23, hint:'`10 × 15 = 150`. Two of those is 300, so 45 is left. `3 × 15 = 45`.',
+   steps:[['345 − 150 = 195','Chunk of 10.'],['195 − 150 = 45','Another chunk of 10.'],['45 − 45 = 0','3 × 15 = 45, so a chunk of 3.'],['10 + 10 + 3 = 23','Add the chunks. Check: 23 × 15 = 345.']]},
+  {prompt:'Solve `200 ÷ 25`.', a:8, hint:'`2 × 25 = 50`, so `4 × 25 = 100`.',
+   steps:[['2 × 25 = 50','Make a mini list for 25.'],['4 × 25 = 100','Double again.'],['200 − 100 = 100, then 100 − 100 = 0','Two chunks of 4.'],['4 + 4 = 8','Add the chunks. Check: 8 × 25 = 200.']]}
+ ]},
+ {id:'final', title:'Final Mixed Practice', short:'Final mixed practice', qs:[
+  {prompt:'Solve `168 ÷ 7`.', a:24, hint:'`10 × 7 = 70`. Two of those is 140, so 28 is left.',
+   steps:[['168 − 70 = 98','Chunk of 10.'],['98 − 70 = 28','Another chunk of 10.'],['28 − 28 = 0','4 × 7 = 28, a chunk of 4.'],['10 + 10 + 4 = 24','Add the chunks.']]},
+  {prompt:'`250 ÷ 6`: how many full groups of 6 fit? (the whole-number part of the answer)', a:41, hint:'`10 × 6 = 60`. Four 10s is 240. Then 10 is left: `1 × 6`.',
+   steps:[['250 − 240 = 10','Four chunks of 10 (10 + 10 + 10 + 10 = 40 groups).'],['10 − 6 = 4','One more group of 6. 4 is left, which is less than 6.'],['40 + 1 = 41','So 250 ÷ 6 = 41 R 4.']]},
+  {prompt:'Same problem, `250 ÷ 6 = 41 R ?` What is the remainder?', a:4, hint:'`41 × 6 = 246`.',
+   steps:[['41 × 6 = 246','Multiply the quotient by the divisor.'],['250 − 246 = 4','The remainder is 4.']]},
+  {prompt:'Ben says `156 ÷ 6 = 26`. Check it by multiplying: `26 × 6 = ?`', a:156, hint:'`20 × 6 = 120` and `6 × 6 = 36`.',
+   steps:[['20 × 6 = 120','Split 26 into 20 and 6.'],['6 × 6 = 36','The second part.'],['120 + 36 = 156','It matches the starting number, so 26 is right.']]},
+  {prompt:'Solve `432 ÷ 12`. Check your answer by multiplying.', a:36, hint:'`10 × 12 = 120`. Three of those is 360. What is left?',
+   steps:[['432 − 360 = 72','Three chunks of 10 (30 groups).'],['72 − 72 = 0','6 × 12 = 72, a chunk of 6.'],['30 + 6 = 36','Add the chunks. Check: 36 × 12 = 432.']]},
+  {prompt:'Ben has 275 stickers. He puts 25 stickers on each page. How many pages can he fill?', a:11, hint:'`10 × 25 = 250`. What is left?',
+   steps:[['275 − 250 = 25','A chunk of 10 pages.'],['25 − 25 = 0','One more page.'],['10 + 1 = 11','11 pages. Check: 11 × 25 = 275.']]}
+ ]}
+];
+
+(function(){
+'use strict';
+var KEY = 'ben-partial-quotients-v1';
+var QUIZ = window.QUIZ;
+function $(id){ return document.getElementById(id); }
+function n2s(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+/* ---------- math rendering ---------- */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function R(src){
+  var s = esc(src);
+  s = s.replace(/(\([^()]*\)|[\d.]+)\/(\([^()]*\)|[\d.]+)/g, function(_,a,b){
+    return '<span class="frac"><span class="nu">'+a+'</span><span class="de">'+b+'</span></span>';
+  });
+  s = s.replace(/-/g, '\u2212').replace(/\*/g, '\u00b7');
+  return s;
+}
+function RT(src){
+  return String(src).split('`').map(function(part,i){ return i%2 ? '<span class="m">'+R(part)+'</span>' : esc(part); }).join('');
+}
+
+/* ---------- answer parsing ---------- */
+function parseAnswer(raw){
+  if(raw == null) return NaN;
+  var s = String(raw).trim().toLowerCase()
+    .replace(/[\u2212\u2013\u2014\u2010\u2011\uFE63\uFF0D]/g,'-')
+    .replace(/[\u2044\u2215\u00f7]/g,'/')
+    .replace(/,/g,'');  /* treat 1,344 as 1344 */
+  s = s.trim();
+  var m = s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(m){ return +m[1] + (+m[2])/(+m[3]); }
+  m = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if(m){ return (+m[2]) === 0 ? NaN : (+m[1])/(+m[2]); }
+  if(/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return parseFloat(s);
+  return NaN;
+}
+window.__parseAnswer = parseAnswer;
+function same(a,b){ return Math.abs(a-b) < 1e-9; }
+
+/* ---------- state ---------- */
+var state;
+function load(){ try{ state = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ state = {}; } if(!state.q) state.q = {}; if(!state.solved) state.solved = 0; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function qs(id){ return state.q[id] || (state.q[id] = {v:'', tries:0, ok:false, counted:false, shown:false, peek:false, hint:false}); }
+function done(st){ return st && (st.ok || st.peek); }
+
+/* ---------- build quizzes ---------- */
+function stepsHTML(steps){
+  return '<ol class="steps">'+steps.map(function(s){ return '<li><span class="m">'+R(s[0])+'</span><span class="why">'+RT(s[1])+'</span></li>'; }).join('')+'</ol>';
+}
+function fmt(a){ return (Math.floor(a)===a) ? n2s(a) : String(a); }
+function build(){
+  QUIZ.forEach(function(sec){
+    var box = $('quiz-'+sec.id);
+    if(!box) return;
+    var h = '<div class="quiz" data-sec="'+sec.id+'"><div class="quiz-head"><h3>'+(sec.id==='final'?'Final quiz':'Section quiz')+'</h3><span class="score" id="score-'+sec.id+'">0/'+sec.qs.length+'</span></div>';
+    sec.qs.forEach(function(q,i){
+      var id = sec.id+'-'+i;
+      h += '<div class="q" id="q-'+id+'" data-id="'+id+'">'+
+        '<div class="qnum">Question '+(i+1)+' of '+sec.qs.length+'</div>'+
+        '<div class="qtext">'+RT(q.prompt)+'</div>'+
+        '<div class="ansrow"><label class="sr" for="in-'+id+'">Your answer</label>'+
+          '<span class="pre">=</span>'+
+          '<input id="in-'+id+'" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="your answer"></div>'+
+        '<div class="btns"><button type="button" class="primary" data-act="check">Check</button>'+
+          '<button type="button" data-act="hint">Hint</button>'+
+          '<button type="button" data-act="steps">Show steps</button></div>'+
+        '<div class="fb" role="status" aria-live="polite"></div>'+
+        '<div class="hintbox" hidden>💡 '+RT(q.hint)+'</div>'+
+        '<div class="sol" hidden><p class="solt">Worked solution</p>'+stepsHTML(q.steps)+'<p class="tips" style="margin-bottom:0">Answer: <b class="m">'+R(q.show||fmt(q.a))+'</b></p></div>'+
+      '</div>';
+    });
+    h += '<div class="quiz-foot"><p class="summary" id="sum-'+sec.id+'"></p><button type="button" data-act="retry" data-sec="'+sec.id+'">↺ Try again</button></div></div>';
+    box.innerHTML = h;
+  });
+}
+function findQ(id){ var p=id.split('-'); var sec=QUIZ.filter(function(s){return s.id===p[0];})[0]; return {sec:sec, q:sec.qs[+p[1]]}; }
+
+/* ---------- UI update ---------- */
+var PRAISE = ['Nice work!','Exactly right!','You got it!','Correct!','Nailed it!','That\'s it!'];
+function paintQ(id, msg, cls){
+  var el = $('q-'+id); if(!el) return;
+  var st = qs(id);
+  var inp = el.querySelector('input');
+  if(inp.value !== st.v) inp.value = st.v;
+  el.classList.toggle('ok', !!st.ok);
+  inp.readOnly = !!st.ok;
+  el.querySelector('.hintbox').hidden = !st.hint;
+  el.querySelector('.sol').hidden = !st.shown;
+  el.querySelector('[data-act=steps]').textContent = st.shown ? 'Hide steps' : 'Show steps';
+  el.querySelector('[data-act=hint]').textContent = st.hint ? 'Hide hint' : 'Hint';
+  var fb = el.querySelector('.fb');
+  if(msg === undefined){
+    if(st.ok) { msg = st.counted ? '✓ Correct!' : '✓ Correct (after seeing the steps, so this one doesn\'t count toward your score).'; cls='good'; }
+    else if(st.peek) { msg = 'Look through the steps, then try typing the answer yourself.'; cls='info'; }
+    else if(st.tries) { msg = 'Not quite yet. Try again.'; cls='bad'; }
+    else { msg=''; cls=''; }
+  }
+  fb.textContent = msg; fb.className = 'fb '+(cls||'');
+}
+function updateProgress(){
+  var total=0, fin=0, list='';
+  QUIZ.forEach(function(sec,si){
+    var n=sec.qs.length, d=0, c=0, any=false;
+    sec.qs.forEach(function(q,i){ var st=state.q[sec.id+'-'+i]; if(done(st)) d++; if(st&&st.counted) c++; if(st&&(st.tries||st.peek||st.hint)) any=true; });
+    total+=n; fin+=d;
+    var allDone = d===n;
+    var sc = $('score-'+sec.id); if(sc) sc.textContent = c+'/'+n;
+    var sum = $('sum-'+sec.id);
+    if(sum){
+      if(allDone){
+        var r=c/n;
+        sum.textContent = 'Score: '+c+'/'+n+'. '+(r===1?'Perfect! You\'ve got this skill down. 💪':r>=0.67?'Solid work! Try again any time to aim for a perfect score.':'Good effort! Reread the examples above, then tap Try again. Practice is how this clicks.');
+      } else sum.textContent = d ? (d+' of '+n+' answered. Keep going!') : '';
+    }
+    list += '<li class="'+(allDone?'done':(any?'started':''))+'"><a href="#'+sec.id+'"><span class="dot">'+(allDone?'✓':(sec.id==='final'?'★':(si+1)))+'</span><span class="ct">'+esc(sec.short)+'</span><span class="sc">'+(d?c+'/'+n+' correct':n+' questions')+'</span></a></li>';
+  });
+  var pct = total ? Math.round(fin/total*100) : 0;
+  $('pfill').style.width = pct+'%';
+  $('topfill').style.width = pct+'%';
+  $('ptext').textContent = fin+' of '+total+' questions done ('+pct+'%)';
+  $('checklist').innerHTML = list;
+  var fbx = $('finishbox'); if(fbx) fbx.hidden = fin<total;
+  var anySec = QUIZ.some(function(sec){ return sec.qs.every(function(q,i){ return done(state.q[sec.id+'-'+i]); }); });
+  var sbx = $('sendbox'); if(sbx) sbx.hidden = !anySec;
+}
+
+/* ---------- send scores ---------- */
+var SCORES_URL = 'https://caleb-quiz-scores.jmjcoke.workers.dev/submit';
+function buildPayload(){
+  var sections=[], missed=[], tc=0, tt=0, td=0;
+  QUIZ.forEach(function(sec){
+    var c=0, d=0, n=sec.qs.length;
+    sec.qs.forEach(function(q,i){
+      var st=state.q[sec.id+'-'+i];
+      if(done(st)) d++;
+      if(st&&st.counted){ c++; return; }
+      if(!st) return;
+      missed.push({section:sec.id, sectionTitle:sec.title, index:i, prompt:q.prompt||'', eq:q.prompt||'', yourAnswer:st.v==null?'':String(st.v), correctAnswer:q.a, tries:st.tries||0, peeked:!!st.peek, usedHint:!!st.hint, gotItRight:!!st.ok});
+    });
+    tc+=c; tt+=n; td+=d;
+    sections.push({id:sec.id, title:sec.title, correct:c, answered:d, total:n, complete:d===n});
+  });
+  return {name:'Ben', tutorial:'partial-quotients', title:'Partial Quotients', submittedAt:new Date().toISOString(), totals:{correct:tc, answered:td, total:tt}, sections:sections, missed:missed, state:state};
+}
+window.__buildPayload = buildPayload;
+function sendScores(){
+  var btn=$('sendscores'), msg=$('sendmsg');
+  btn.disabled=true; msg.className='sendmsg'; msg.textContent='Sending… 🚀';
+  fetch(SCORES_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildPayload())})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(){ msg.className='sendmsg ok'; msg.textContent='Sent! Dad can see how you did. 🎉'; btn.textContent='Send again 📬'; btn.disabled=false; })
+    .catch(function(){ msg.className='sendmsg err'; msg.textContent='Oops, that didn\'t go through. Check your internet and tap the button to try again. 🙂'; btn.disabled=false; });
+}
+
+/* ---------- quiz actions ---------- */
+function check(id){
+  var el = $('q-'+id), st = qs(id), q = findQ(id).q;
+  if(st.ok) return;
+  var raw = el.querySelector('input').value; st.v = raw;
+  if(!raw.trim()){ paintQ(id,'Type an answer first.','info'); return; }
+  var v = parseAnswer(raw);
+  if(isNaN(v)){ save(); paintQ(id,'Hmm, I can\'t read that. Type a number like 24 or 1,344.','info'); return; }
+  st.tries++;
+  if(same(v,q.a)){
+    st.ok = true; if(!st.peek) st.counted = true;
+    save(); paintQ(id, st.counted ? '✓ '+PRAISE[Math.floor(Math.random()*PRAISE.length)] : undefined, 'good');
+  } else {
+    var msg;
+    if(st.tries===1) msg = 'Not quite. Try again, or tap Hint for a nudge.';
+    else msg = 'Still not it. That\'s OK. Here are the steps. Read them, then try again.';
+    if(st.tries===1) st.hint = true;
+    else { st.shown = true; st.peek = true; }
+    save(); paintQ(id, msg, 'bad');
+  }
+  updateProgress();
+}
+function retry(secId){
+  var sec = QUIZ.filter(function(s){return s.id===secId;})[0];
+  sec.qs.forEach(function(q,i){ delete state.q[secId+'-'+i]; });
+  save();
+  sec.qs.forEach(function(q,i){ paintQ(secId+'-'+i); });
+  updateProgress();
+  var first = $('q-'+secId+'-0'); if(first && first.scrollIntoView) first.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ---------- visuals ---------- */
+var PAL = ['#bfe3dc','#cfe0ff','#ffe3b3','#f5c9d9','#d9ccf5','#d6ecbf','#ffd2c2'];
+function sumArr(a){ return a.reduce(function(x,y){ return x+y; },0); }
+
+/* area model SVG: height = divisor, width = chunk */
+function areaSVG(d, chunks){
+  if(!chunks.length) return '<p class="areacap" style="margin:20px 0">Your colored boxes will appear here as you take chunks.</p>';
+  var total = sumArr(chunks), H = Math.max(46, Math.min(96, d*4)), x = 34, parts = '';
+  chunks.forEach(function(c,i){
+    var w = Math.max(44, Math.round(c/total*240));
+    var col = PAL[i%PAL.length];
+    parts += '<rect x="'+x+'" y="26" width="'+w+'" height="'+H+'" rx="4" fill="'+col+'" stroke="#52607a" stroke-width="1.5"/>'+
+      '<text x="'+(x+w/2)+'" y="19" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">'+c+'</text>'+
+      '<text x="'+(x+w/2)+'" y="'+(26+H/2+5)+'" text-anchor="middle" font-size="14" fill="#1c2333">'+n2s(c*d)+'</text>';
+    x += w;
+  });
+  var W = x + 8;
+  parts += '<text x="26" y="'+(26+H/2+5)+'" text-anchor="end" font-size="15" font-weight="700" fill="currentColor">'+d+'</text>';
+  parts += '<text x="'+(34+(x-34)/2)+'" y="'+(26+H+20)+'" text-anchor="middle" font-size="13" fill="currentColor">width = '+chunks.join(' + ')+' = '+total+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+(26+H+30)+'" role="img" aria-label="Area model: boxes '+d+' tall with widths '+chunks.join(', ')+'">'+parts+'</svg>'+
+    '<p class="areacap">Each box: chunk (top) × '+d+' (side) = area (inside)</p>';
+}
+function ladderHTML(d, N, chunks, fin){
+  var rem = N, h = '<div class="lrow lhead"><span class="lleft"><b>'+d+'</b> ) '+n2s(N)+'</span><span class="lright">chunks</span></div>';
+  chunks.forEach(function(c,i){
+    var sub = c*d; rem -= sub;
+    var cls = i===chunks.length-1 ? ' new' : '';
+    h += '<div class="lrow'+cls+'"><span class="lleft sub">− '+n2s(sub)+'</span><span class="lright">'+c+'</span></div>'+
+         '<div class="lrow'+cls+'"><span class="lleft rem">'+n2s(rem)+'</span><span class="lright"></span></div>';
+  });
+  if(fin) h += '<div class="lrow lsum"><span class="lleft">'+(rem?'left over: '+rem:'nothing left')+'</span><span class="lright">'+sumArr(chunks)+'</span></div>';
+  return h;
+}
+function vizInit(el){
+  el.innerHTML = '<div class="bar" aria-hidden="true"><div class="bseg"></div><div class="bleft"></div></div><p class="barcap"></p>'+
+    '<div class="vizcols"><div class="ladder"></div><div class="areabox"></div></div>';
+}
+function vizUpdate(el, d, N, chunks){
+  if(!el.firstChild) vizInit(el);
+  var used = sumArr(chunks)*d, rem = N-used, fin = rem < d;
+  var seg = el.querySelector('.bseg'), left = el.querySelector('.bleft');
+  var prev = seg.children.length;
+  seg.style.width = (used/N*100)+'%';
+  seg.innerHTML = chunks.map(function(c,i){ return '<span style="flex:'+(c*d)+' 1 0;background:'+PAL[i%PAL.length]+(i<prev?';animation:none':'')+'">'+(c*d/N>0.09?c:'')+'</span>'; }).join('');
+  left.style.width = (rem/N*100)+'%';
+  left.textContent = rem/N>0.12 ? rem+' left' : (rem? rem : '0');
+  el.querySelector('.barcap').textContent = 'Whole bar = '+n2s(N)+'. Colored = taken away ('+n2s(used)+'). Striped = left ('+n2s(rem)+').';
+  el.querySelector('.ladder').innerHTML = ladderHTML(d, N, chunks, fin && chunks.length>0);
+  el.querySelector('.areabox').innerHTML = areaSVG(d, chunks);
+}
+
+/* --- section 1: groups --- */
+function groupsInit(){
+  var box = $('groupviz'); if(!box) return;
+  box.innerHTML = '<div class="pickrow" role="group" aria-label="Number of boxes">'+[2,3,4,5,6].map(function(g){ return '<button type="button" data-g="'+g+'">'+g+' boxes</button>'; }).join('')+'</div><div id="gv-boxes"></div><p class="gv-eq" id="gv-eq" aria-live="polite"></p>';
+  groupsShow(3);
+}
+function groupsShow(g){
+  var total = 12, per = Math.floor(total/g), left = total - per*g, h = '';
+  var i, j, dots;
+  for(i=0;i<g;i++){ dots=''; for(j=0;j<per;j++) dots+='<span class="dot2"></span>'; h+='<span class="dotbox" aria-label="'+per+' dots">'+dots+'</span>'; }
+  if(left){ dots=''; for(j=0;j<left;j++) dots+='<span class="dot2"></span>'; h+='<span class="dotbox left" aria-label="'+left+' left over">'+dots+'</span>'; }
+  $('gv-boxes').innerHTML = h;
+  $('gv-eq').textContent = left ? '12 ÷ '+g+' = '+per+' with '+left+' left over (the dashed box). Leftovers are called a remainder!' : '12 ÷ '+g+' = '+per+'  (each box gets '+per+')';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-g]'), function(b){ b.classList.toggle('on', +b.getAttribute('data-g')===g); });
+}
+
+/* --- demos --- */
+var DEMOS = {
+  d1:{d:6, N:156, chunks:[10,10,6], intro:'We want to know how many 6s are in 156. Tap <b>Next step</b> to take our first chunk.',
+    notes:['Take a chunk of <b>10</b> groups: 10 × 6 = 60. Subtract: 156 − 60 = <b>96</b>. Write 10 in the side column.',
+           '96 is still a lot. Take another chunk of <b>10</b>: 96 − 60 = <b>36</b>.',
+           'Now 36 is left, and 6 × 6 = 36 exactly! 36 − 36 = <b>0</b>. Add the chunks: 10 + 10 + 6 = <b>26</b>. So 156 ÷ 6 = 26. ✅']},
+  d5:{d:6, N:157, chunks:[10,10,6], intro:'Same as before but with 157. Tap <b>Next step</b>.',
+    notes:['Chunk of <b>10</b>: 10 × 6 = 60. 157 − 60 = <b>97</b>.',
+           'Another chunk of <b>10</b>: 97 − 60 = <b>37</b>.',
+           '6 × 6 = 36 fits! 37 − 36 = <b>1</b>. Is 1 smaller than 6? Yes, so we stop. Chunks: 10 + 10 + 6 = 26, and 1 is left over. <b>157 ÷ 6 = 26 R 1</b>. ✅']},
+  d6:{d:12, N:384, chunks:[10,10,10,2], intro:'Divisor 12. Our list: 12, 24, 60, 120. Tap <b>Next step</b>.',
+    notes:['Take a chunk of <b>10</b>: 10 × 12 = 120. 384 − 120 = <b>264</b>.',
+           'Another <b>10</b>: 264 − 120 = <b>144</b>.',
+           'And another <b>10</b>: 144 − 120 = <b>24</b>.',
+           '2 × 12 = 24 fits exactly! 24 − 24 = <b>0</b>. Chunks: 10 + 10 + 10 + 2 = <b>32</b>. So 384 ÷ 12 = 32. Check: 32 × 12 = 384 ✅']}
+};
+var demoStep = {};
+function demoRender(id){
+  var D = DEMOS[id], k = demoStep[id]||0, el = $('demo-'+id); if(!el) return;
+  if(!el.firstChild){
+    el.innerHTML = '<div id="viz-'+id+'"></div><div class="demonote" id="note-'+id+'" aria-live="polite"></div>'+
+      '<div class="btns"><button type="button" class="primary" data-demo="next" data-id="'+id+'">Next step ▶</button><button type="button" data-demo="reset" data-id="'+id+'">Start over ↺</button></div>';
+  }
+  vizUpdate($('viz-'+id), D.d, D.N, D.chunks.slice(0,k));
+  $('note-'+id).innerHTML = k===0 ? D.intro : D.notes[k-1];
+  el.querySelector('[data-demo=next]').disabled = k>=D.chunks.length;
+}
+
+/* --- section 3: multiples --- */
+var MULTS = [[1,'same as the divisor'],[2,'double it'],[5,'half of the 10 × number'],[10,'add a zero'],[100,'add two zeros']];
+function multShow(d){
+  var h = '<table class="mult"><tr><th>Chunk</th><th>× '+d+'</th><th>Trick</th></tr>';
+  MULTS.forEach(function(m){ h += '<tr><td>'+m[0]+' ×</td><td class="big">'+n2s(m[0]*d)+'</td><td>'+m[1]+'</td></tr>'; });
+  h += '</table>';
+  $('multtable').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-div]'), function(b){ b.classList.toggle('on', +b.getAttribute('data-div')===d); });
+}
+function multInit(){
+  var box = $('multpick'); if(!box) return;
+  box.innerHTML = [4,6,7,8,9,12,15,25].map(function(d){ return '<button type="button" data-div="'+d+'">'+d+'</button>'; }).join('');
+  multShow(7);
+}
+
+/* --- section 5: remainder forms --- */
+var REMS = [[7,2],[9,4],[11,5],[7,4]];
+function remShow(i){
+  var N = REMS[i][0], d = REMS[i][1], q = Math.floor(N/d), r = N-q*d;
+  var dec = N/d;
+  $('rembox').innerHTML = '<p style="margin:8px 0"><span class="m">'+N+' ÷ '+d+'</span> → chunks give <b>'+q+' R '+r+'</b></p>'+
+    '<p style="margin:8px 0">As a mixed number: <b>'+q+'</b> <span class="frac"><span class="nu">'+r+'</span><span class="de">'+d+'</span></span></p>'+
+    '<p style="margin:8px 0">As a decimal: <b>'+dec+'</b></p>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rem]'), function(b){ b.classList.toggle('on', +b.getAttribute('data-rem')===i); });
+}
+function remInit(){
+  var box = $('rempick'); if(!box) return;
+  box.innerHTML = REMS.map(function(p,i){ return '<button type="button" data-rem="'+i+'">'+p[0]+' ÷ '+p[1]+'</button>'; }).join('');
+  remShow(0);
+}
+
+/* --- section 4: solver --- */
+var CH = [1,2,5,10,20,50,100];
+var SV = {d:6, N:234, taken:[], level:1, finished:false};
+function svRem(){ return SV.N - sumArr(SV.taken)*SV.d; }
+function svMsg(t, cls){ var m=$('svmsg'); m.textContent=t; m.className='svmsg '+(cls||'info'); }
+function svBiggestFit(rem){ var b=0; CH.forEach(function(c){ if(c*SV.d<=rem) b=c; }); return b; }
+function svRender(){
+  var rem = svRem(), fin = rem < SV.d;
+  $('svprob').textContent = n2s(SV.N)+' ÷ '+SV.d;
+  vizUpdate($('svviz'), SV.d, SV.N, SV.taken);
+  $('svleft').textContent = fin ? 'Left: '+rem+' (smaller than '+SV.d+', so we are done!)' : 'Left: '+n2s(rem);
+  var btns = '';
+  CH.forEach(function(c){ btns += '<button type="button" data-chunk="'+c+'"'+(fin?' disabled':'')+'>'+c+' ×<small>= '+n2s(c*SV.d)+'</small></button>'; });
+  $('svchunks').innerHTML = btns;
+  var dn = $('svdone');
+  if(fin && SV.taken.length){
+    var q = sumArr(SV.taken), ans = n2s(q)+(rem?' R '+rem:'');
+    dn.hidden = false;
+    dn.innerHTML = '🎉 All done! Add the chunks: '+SV.taken.join(' + ')+' = <b>'+n2s(q)+'</b>.<br>Answer: <b>'+ans+'</b><br>Check: '+n2s(q)+' × '+SV.d+' = '+n2s(q*SV.d)+(rem?', then + '+rem+' = '+n2s(SV.N):'')+' ✓';
+  } else dn.hidden = true;
+  $('svcount').textContent = state.solved ? 'Problems you have finished here: '+state.solved : '';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lvl]'), function(b){ b.classList.toggle('on', +b.getAttribute('data-lvl')===SV.level); });
+  document.querySelector('[data-sv=undo]').disabled = !SV.taken.length;
+  document.querySelector('[data-sv=hint]').disabled = fin;
+}
+function svNew(){
+  var ds = SV.level===1 ? [3,4,5,6,7,8,9] : [11,12,14,15,16,20,25];
+  var d = ds[Math.floor(Math.random()*ds.length)];
+  var q = SV.level===1 ? 12+Math.floor(Math.random()*88) : 12+Math.floor(Math.random()*38);
+  var r = Math.random()<0.5 ? 0 : 1+Math.floor(Math.random()*(d-1));
+  SV.d = d; SV.N = q*d+r; SV.taken = []; SV.finished = false;
+  svRender(); svMsg('New problem! Pick a chunk. Not sure? Tap Hint.','info');
+}
+function svPick(c){
+  var rem = svRem(); if(rem < SV.d) return;
+  var prod = c*SV.d;
+  if(prod > rem){
+    svMsg('Whoa, '+c+' × '+SV.d+' = '+n2s(prod)+' is bigger than the '+n2s(rem)+' you have left. Try a smaller chunk! 🙂','bad');
+    var box = $('solver'); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    return;
+  }
+  var big = svBiggestFit(rem);
+  SV.taken.push(c);
+  var nrem = svRem();
+  if(nrem < SV.d){
+    state.solved = (state.solved||0)+1; save();
+    svMsg('Great job! What is left ('+nrem+') is smaller than '+SV.d+', so you are done.','good');
+  } else if(big >= 5*c){
+    svMsg('That works! Tip: a bigger chunk ('+big+' ×) also fit, and bigger chunks mean fewer steps.','info');
+  } else svMsg('Nice! '+n2s(c*SV.d)+' taken away. Keep going until what is left is smaller than '+SV.d+'.','good');
+  svRender();
+}
+function svHint(){
+  var rem = svRem(), big = svBiggestFit(rem);
+  svMsg('Hint: try '+big+' ×. '+big+' × '+SV.d+' = '+n2s(big*SV.d)+', which fits in '+n2s(rem)+'.','info');
+}
+function svUndo(){ if(SV.taken.length){ SV.taken.pop(); svRender(); svMsg('Undone. Pick another chunk.','info'); } }
+function svInit(){
+  if(!$('solver')) return;
+  svRender();
+  svMsg('Pick a chunk. Not sure which? Tap Hint.','info');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target, b;
+  if(!t.closest) return;
+  if((b = t.closest('[data-g]'))){ groupsShow(+b.getAttribute('data-g')); return; }
+  if((b = t.closest('[data-div]'))){ $('multin').value=''; multShow(+b.getAttribute('data-div')); return; }
+  if((b = t.closest('[data-rem]'))){ remShow(+b.getAttribute('data-rem')); return; }
+  if((b = t.closest('[data-demo]'))){
+    var id = b.getAttribute('data-id');
+    if(b.getAttribute('data-demo')==='next') demoStep[id] = Math.min(DEMOS[id].chunks.length, (demoStep[id]||0)+1); else demoStep[id] = 0;
+    demoRender(id); return;
+  }
+  if((b = t.closest('[data-chunk]'))){ svPick(+b.getAttribute('data-chunk')); return; }
+  if((b = t.closest('[data-lvl]'))){ SV.level = +b.getAttribute('data-lvl'); svNew(); return; }
+  if((b = t.closest('[data-sv]'))){ var a=b.getAttribute('data-sv'); if(a==='new') svNew(); else if(a==='undo') svUndo(); else if(a==='hint') svHint(); return; }
+  b = t.closest('[data-act]'); if(!b) return;
+  var act = b.getAttribute('data-act');
+  if(act==='retry'){ retry(b.getAttribute('data-sec')); return; }
+  var qel = b.closest('.q'); if(!qel) return; var qid = qel.getAttribute('data-id'); var st = qs(qid);
+  if(act==='check') check(qid);
+  else if(act==='hint'){ st.hint = !st.hint; save(); paintQ(qid); updateProgress(); }
+  else if(act==='steps'){ st.shown = !st.shown; if(st.shown) st.peek = true; save(); paintQ(qid); updateProgress(); }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && e.target && e.target.matches && e.target.matches('.q input')){ e.preventDefault(); check(e.target.closest('.q').getAttribute('data-id')); }
+});
+document.addEventListener('input', function(e){
+  if(!e.target || !e.target.matches) return;
+  if(e.target.matches('.q input')){ var st=qs(e.target.closest('.q').getAttribute('data-id')); st.v=e.target.value; save(); }
+  else if(e.target.id==='multin'){ var v=parseInt(e.target.value.replace(/\D/g,''),10); if(v>=1 && v<=999) multShow(v); }
+});
+$('sendscores').addEventListener('click', sendScores);
+$('resetall').addEventListener('click', function(){
+  if(window.confirm('Erase all your answers and start over?')){ state={q:{},solved:0}; save(); QUIZ.forEach(function(sec){ sec.qs.forEach(function(q,i){ paintQ(sec.id+'-'+i); }); }); updateProgress(); svRender(); }
+});
+
+/* ---------- init ---------- */
+load();
+Array.prototype.forEach.call(document.querySelectorAll('.m'), function(el){ if(!el.closest('.quiz')) el.innerHTML = R(el.textContent); });
+build();
+QUIZ.forEach(function(sec){ sec.qs.forEach(function(q,i){ var id=sec.id+'-'+i; if(state.q[id]) paintQ(id); }); });
+groupsInit(); multInit(); remInit();
+['d1','d5','d6'].forEach(demoRender);
+svInit();
+updateProgress();
+})();
+</script>
+</body>
+</html>
